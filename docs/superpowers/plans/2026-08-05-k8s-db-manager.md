@@ -27,6 +27,22 @@ These apply to every task. Every task's requirements implicitly include this sec
 - **Never log a password.** Any command line written to a log goes through `CommandRunner.maskForLogging`.
 - **Tests must not be silently skipped in CI.** Tests requiring external CLI binaries use `@EnabledIf` and print a warning when skipped.
 
+## Environment (verified on the development machine)
+
+- **`mvn` is NOT on PATH.** Maven ships bundled inside the IntelliJ IDEA install and must be invoked by full path:
+
+  ```
+  C:\Program Files\JetBrains\IntelliJ IDEA Community Edition 2025.2.2\plugins\maven\lib\maven3\bin\mvn.cmd
+  ```
+
+  Every `mvn ...` command written in this plan (e.g. `mvn -q test`) must be run as `& "C:\Program Files\JetBrains\IntelliJ IDEA Community Edition 2025.2.2\plugins\maven\lib\maven3\bin\mvn.cmd" -q test` in PowerShell, or with the equivalent quoting in whatever shell is executing the plan. Confirmed working: Apache Maven 3.9.9, resolving Java 21.0.10 via `JAVA_HOME` (`C:\Users\wayne lin\.jdks\ms-21.0.10`).
+
+  If a task's step output doesn't show this, add it to your own shell alias/function once at the start of a session rather than retyping the full path each time — but never assume a bare `mvn` will resolve.
+
+- **`java` is on PATH** (Eclipse Temurin 21.0.10) and `JAVA_HOME` is set to a valid JDK 21 — no extra setup needed for anything that shells out to `java` directly (e.g. the `FakeProcessMain` helper in Task 7).
+- **Docker Desktop is installed and `docker` is on PATH** — Testcontainers-based tests (Tasks 11, 12, 13, 14, 18, 19) can run as written.
+- **Not yet verified:** whether the `mariadb`, `mongorestore`, and `mongodump` CLI binaries are on PATH. Tasks 13, 14, 18, and 19 use `CliAvailability` (Task 13) to skip with a warning if they are missing — check the test output for `[SKIPPED]` lines rather than assuming a green run covered them.
+
 ## File Structure
 
 ```
